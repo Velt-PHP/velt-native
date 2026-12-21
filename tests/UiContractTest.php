@@ -53,6 +53,41 @@ final class UiContractTest extends TestCase
         self::assertSame('Text', $payload['root']['children'][0]['type']);
     }
 
+    public function testDocumentJsonUsesObjectsForPropsAndAccessibilityRecursively(): void
+    {
+        $document = new UiDocument(
+            UiNodeFactory::column(
+                'screen-home',
+                'home',
+                [],
+                [
+                    UiNodeFactory::text('title', 'title', ['text' => 'Welcome']),
+                    UiNodeFactory::divider('divider', 'divider'),
+                ],
+            ),
+        );
+
+        $json = json_decode($document->toJson(), false, 512, JSON_THROW_ON_ERROR);
+
+        self::assertInstanceOf(\stdClass::class, $json->root->props);
+        self::assertInstanceOf(\stdClass::class, $json->root->accessibility);
+        self::assertIsArray($json->root->children);
+        self::assertInstanceOf(\stdClass::class, $json->root->children[0]->props);
+        self::assertInstanceOf(\stdClass::class, $json->root->children[0]->accessibility);
+    }
+
+    public function testDocumentJsonPreservesUtf8Text(): void
+    {
+        $document = new UiDocument(
+            UiNodeFactory::text('message', 'message', ['text' => 'Bienvenue dans VeltPHP — première application']),
+        );
+
+        $json = $document->toJson();
+
+        self::assertStringStartsWith('{', $json);
+        self::assertStringContainsString('Bienvenue dans VeltPHP — première application', $json);
+    }
+
     public function testNavigationCommandsAreExplicit(): void
     {
         self::assertSame(['action' => 'push', 'route' => 'settings'], UiNavigation::push('settings'));

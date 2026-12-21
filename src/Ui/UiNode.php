@@ -46,4 +46,25 @@ final class UiNode
             'children' => array_map(static fn (self $child): array => $child->toArray(), $this->children),
         ];
     }
+
+    /**
+     * Retourne la représentation destinée au protocole JSON Android.
+     *
+     * Les propriétés et les métadonnées d'accessibilité sont des objets JSON,
+     * y compris lorsqu'ils sont vides. La représentation PHP historique de
+     * toArray() reste inchangée pour préserver les consommateurs existants.
+     *
+     * @return array<string, mixed>
+     */
+    public function toJsonArray(): array
+    {
+        return [
+            'type' => $this->type,
+            'id' => $this->id,
+            'key' => $this->key,
+            'props' => (object) $this->props,
+            'accessibility' => (object) $this->accessibility,
+            'children' => array_map(static fn (self $child): array => $child->toJsonArray(), $this->children),
+        ];
+    }
 }
