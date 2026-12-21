@@ -7,3 +7,4 @@ composer.lock
 /android/.gradle/
 /android/local.properties
 /android/**/build/
+/android/app/src/main/assets/velt-ui.json
